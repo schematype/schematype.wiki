@@ -1,28 +1,48 @@
 Here is an example SchemaType schema file:
 
 ```
-SchemaType v0.0.1
+SchemaType 0.1.0
 
-Import stp://core/#0.1.2
+Import Core +0.1.2
 
-+contact =
+# Type definitions:
+*contact = Map
   + name => !words
-  ? phone => !phone[+!]
-  ? address =>
+  - phone => !phone[+!]
+  - address => Map
     + street => !phrase +40
     + city => !words
-    + state => !list/us-state-abbrev
-    + zipcode => / {digit}{5} /
-  ? favorite =>
-    - number => [1..10]
-    - color => [red green blue]
+    + state => [@states]
+    + zipcode => / {d}{5} /
+  - /favou?rite/ => Map (
+    - number => !int (one-to-ten)
+    - /colou?r/ => [red green blue]
+    )+
 
-words = !str /{word}{1,3,{s}}/    # 1-3 words spearated by a space
+words = Str / {word}{1,3,{s}} /    # 1-3 words separated by a space
+
+phone = Map
+  + number => / ({d}+){1,5,{sep}} /
+  + type => [mobile home work]
+
+# Pattern variables:
+word = / ({alpha}{1,20}) /
+sep = / [{sp} {dash} {dot}] /
+
+# List variables:
+states = [AL AK AZ AR CA CO CT DE FL GA HI
+  ID IL IN IA KS KY LA ME MD MA MI MN MS
+  MO MT NE NV NH NJ NM NY NC ND OH OK OR
+  PA RI SC SD TN TX UT VT VA WA WV WI WY]
+
+# Constraint variables:
+one-to-ten = (1 <= . <= 10)
 ```
 
 The first 2 lines are SchemaType directives.
-The first line declares that the SchemaType spec version v0.0.1 is intended.
-The second line imports all the core types from the location that the `stp://` represents for SchemaType v0.0.1.
+The first line declares that the SchemaType spec version v0.1.0 is intended.
+The second line imports all the SchemaType core types and variables for version 0.1.2.
+'Core' is a special SchemaType keyword that expands to the a URL.
 This is currently intended to be https://github.com/schematype/schematype/core/.
 You could also use one of these to get the core SchemaType defined types:
 ```
@@ -37,18 +57,18 @@ You can import any number of type repositories.
 When you compile your schema, all the types referenced from other places are baked into the output.
 Type repositories should always be versioned, and Imports should always declare a specific version.
 
-This schema defines 2 named types: `contact` and `words`.
-The `contact` type is "exported" because it starts with a `+`.
-The `words` type is not exported; only used internally.
+This schema defines 3 named types: `contact`, `words`, and `phone`.
+The `contact` type is "exported" because it starts with a `*`.
+The `words` and `phone` types are not exported; only used internally.
 Exported typedefs are the only ones that can be imported by other schemas.
 
 A type containing key/value pairs is a mapping type.
 A pair is defined `<marker> <key> => <type>`.
 The markers are:
 * `+` required pair
-* `?` optional pair
+* `-` optional pair
+* `&` additional pair
 * `|` alternate pair
-* `-` optional but one must be present
 
 The mapping keys are of type "String" by default, but could be other types.
 
