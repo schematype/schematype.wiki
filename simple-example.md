@@ -3,37 +3,44 @@ Here is an example SchemaType schema file:
 ```
 SchemaType 0.1.0
 
-Import Core +0.1.2
+Import Core 0.1.2
 
 # Type definitions:
-*contact = Map
+contact := Map(
   + name => !words
   - phone => !phone[+!]
-  - address => Map
-    + street => !phrase +40
-    + city => !words
-    + state => [@states]
-    + zipcode => / {d}{5} /
-  - /favou?rite/ => Map (
-    - number => !int (one-to-ten)
-    - /colou?r/ => [red green blue]
-    )+
+  - address => Map(
+      + street => !phrase +40
+      + city => !words
+      + state => [@states]
+      + zipcode => / {d}{5} /
+    )
+  - /favou?rite/ => Map(
+      (pairs > 0)
+      - number => !int (one-to-ten)
+      - /colou?r/ => [red green blue]
+    )
+)
 
 words = Str / {word}{1,3,{s}} /    # 1-3 words separated by a space
 
-phone = Map
+phone = Map(
   + number => / ({d}+){1,5,{sep}} /
   + type => [mobile home work]
+)
 
 # Pattern variables:
 word = / ({alpha}{1,20}) /
 sep = / [{sp} {dash} {dot}] /
 
 # List variables:
-states = [AL AK AZ AR CA CO CT DE FL GA HI
-  ID IL IN IA KS KY LA ME MD MA MI MN MS
-  MO MT NE NV NH NJ NM NY NC ND OH OK OR
-  PA RI SC SD TN TX UT VT VA WA WV WI WY]
+states = [
+  AL AK AZ AR CA CO CT DE FL GA
+  HI ID IL IN IA KS KY LA ME MD
+  MA MI MN MS MO MT NE NV NH NJ
+  NM NY NC ND OH OK OR PA RI SC
+  SD TN TX UT VT VA WA WV WI WY
+]
 
 # Constraint variables:
 one-to-ten = (1 <= . <= 10)
@@ -58,7 +65,7 @@ When you compile your schema, all the types referenced from other places are bak
 Type repositories should always be versioned, and Imports should always declare a specific version.
 
 This schema defines 3 named types: `contact`, `words`, and `phone`.
-The `contact` type is "exported" because it starts with a `*`.
+The `contact` type is "exported" because it is defined with the `:=` operator.
 The `words` and `phone` types are not exported; only used internally.
 Exported typedefs are the only ones that can be imported by other schemas.
 
