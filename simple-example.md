@@ -16,9 +16,9 @@ contact := Map(
       + zipcode => / {d}{5} /
     )
   - /favou?rite/ => Map(
-      (pairs > 0)
       - number => !int (one-to-ten)
       - /colou?r/ => [red green blue]
+      (@ > 0)
     )
 )
 
@@ -47,14 +47,14 @@ one-to-ten = (1 <= . <= 10)
 ```
 
 The first 2 lines are SchemaType directives.
-The first line declares that the SchemaType spec version v0.1.0 is intended.
+The first line declares that the SchemaType spec version 0.1.0 is intended.
 The second line imports all the SchemaType core types and variables for version 0.1.2.
 'Core' is a special SchemaType keyword that expands to the a URL.
-This is currently intended to be https://github.com/schematype/schematype/core/.
+This is currently intended to be <https://github.com/schematype/schematype/tree/core/0.1.2>.
 You could also use one of these to get the core SchemaType defined types:
 ```
-SchemaType v0.0.1 +0.1.2
-Import github:schematype/schematype/core/#0.1.2
+SchemaType 0.0.1 +0.1.2
+Import github:schematype/schematype/tree/core/0.1.2
 Import https://github.com/schematype/schematype/tree/0.1.2/core/
 Import https://types.schematype.org/0.1.2/core/
 ```
