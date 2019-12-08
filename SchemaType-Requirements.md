@@ -33,7 +33,7 @@ Specifically, it makes use of `git worktree` which requires Git 2.7 (January 201
 ## GNU Make
 
 The SchemaType code repository makes extensive use of GNU `make`.
-We are requiring version 4.0 (October 2013) for now.
+We are requiring version 4.0 (October 2013) or higher for now.
 
 ## Perl (5)
 
